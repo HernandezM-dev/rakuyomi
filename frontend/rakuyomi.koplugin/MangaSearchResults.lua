@@ -51,6 +51,7 @@ function MangaSearchResults:init()
 
   self.paths = { 0 }
   self.on_return_callback = nil
+  self:updateItems()
 end
 
 function MangaSearchResults:cycleViewMode()
@@ -269,7 +270,7 @@ function MangaSearchResults:onContextMenuChoice(item)
             local added = manga.in_library
             manga.in_library = not added
 
-            if manga.in_library and Backend.getSettings().body.library_view_mode ~= 'base' then
+            if manga.in_library and self.search_view_mode ~= 'base' then
               local cancel_id = Backend.createCancelId()
               local response, cancelled = LoadingDialog:showAndRun(
                 _("Refreshing details..."),
@@ -325,11 +326,11 @@ function MangaSearchResults:onContextMenuChoice(item)
             local onReturnCallback = function()
               local ui = MangaSearchResults:new {
                 results = self.results,
-                on_return_callback = self.onReturnCallback,
+                on_return_callback = self.on_return_callback,
                 covers_fullscreen = true, -- hint for UIManager:_repaint()
                 page = self.page
               }
-              ui.on_return_callback = self.onReturnCallback
+              ui.on_return_callback = self.on_return_callback
               UIManager:show(ui)
             end
             MangaInfoWidget:fetchAndShow(manga, onReturnCallback)
