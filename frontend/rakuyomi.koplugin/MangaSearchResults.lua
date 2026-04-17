@@ -34,7 +34,11 @@ local MangaSearchResults = MenuCustom:extend {
 }
 
 function MangaSearchResults:init()
-  self.results = self.results or {}
+  -- Stash results before Menu.init so its internal updateItems() call sees an
+  -- empty list. Without this, covers are loaded once inside Menu.init and again
+  -- in our explicit updateItems() below, exhausting the LRU image cache.
+  local results = self.results or {}
+  self.results = {}
   self.search_view_mode = G_reader_settings:readSetting("rakuyomi_search_view_mode", "base")
 
   self.title_bar_left_icon = "column.two"
@@ -51,6 +55,7 @@ function MangaSearchResults:init()
 
   self.paths = { 0 }
   self.on_return_callback = nil
+  self.results = results
   self:updateItems()
 end
 
